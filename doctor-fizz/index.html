@@ -322,5 +322,22 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({healed}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
+<script>
+// iPads in silent mode mute Web Audio but not <audio>. Looping a silent <audio> clip
+// switches Safari to media playback, so the sound effects are heard too.
+(function(){
+var q=null;
+function le(v,n){var s='';while(n--){s+=String.fromCharCode(v&255);v>>=8}return s}
+function clip(){
+  var n=4000,h='RIFF'+le(36+n,4)+'WAVEfmt '+le(16,4)+le(1,2)+le(1,2)+le(8000,4)+le(8000,4)+le(1,2)+le(8,2)+'data'+le(n,4);
+  return 'data:audio/wav;base64,'+btoa(h+new Array(n+1).join('\x80'));
+}
+function play(){
+  try{if(!q){q=new Audio(clip());q.loop=true}if(q.paused){var p=q.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}
+}
+['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,play,true)});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&q)q.pause()});
+})();
+</script>
 </body>
 </html>
