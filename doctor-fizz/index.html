@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doctor Fizz's reef clinic</title>
+<meta name="claude:search" content="A baby shark doctor game for toddlers. A coral-coloured shark pup called Doctor Fizz helps eight sea creatures feel better by tapping and rubbing: bandages for a crab, brushing an anglerfish's teeth, popping germs, cooling a hot turtle and more, ending in a dance party. Bright underwater cartoon look with music and a speaking voice. No reading, no losing. Also: kids' vet game, animal hospital, preschool tap game.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doctor Fizz">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
+<style>
+/* One fixed underwater palette in both themes: teal sea, coral doctor, cream type */
+:root{color-scheme:light;--deep:#06566b;--cream:#fff6e3;--coral:#ff6f59;--ink:#0b3a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#12a5b0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font:700 20px/1.2 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink)}
+svg{display:block}
+#sea{position:fixed;top:0;left:0;width:100%;height:100%}
+.bob,.sway,.blink,.tear,.dance,.spin,.ring,.shiver,.jig,#sea [style*="transform-origin"]{transform-box:fill-box}
+.bob{animation:bob 3s ease-in-out infinite;transform-origin:50% 100%}
+.sway{animation:sway 4s ease-in-out infinite;transform-origin:50% 100%}
+.blink{animation:blink 4.6s infinite;transform-origin:50% 50%}
+.tear{animation:tear 1.8s ease-in infinite}
+.dance{animation:dance .52s ease-in-out infinite alternate;transform-origin:50% 100%}
+.spin{animation:spin 24s linear infinite;transform-origin:50% 50%}
+.ring{animation:ring 1s ease-out infinite;transform-origin:50% 50%}
+.shiver{animation:shiver .16s linear infinite}
+.sad .h,.happy .s{display:none}
+@keyframes bob{50%{transform:translateY(-7px) scale(1.012,.988)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(34px);opacity:0}}
+@keyframes dance{from{transform:translateY(0) rotate(-8deg) scale(1.05,.94)}to{transform:translateY(-22px) rotate(8deg) scale(.96,1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes shiver{50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="sea" role="application" aria-label="Doctor Fizz's reef clinic. Tap the sea creatures to help them. Any key also works." preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe0d2"/><stop offset=".55" stop-color="#12a5b0"/><stop offset="1" stop-color="#0a7488"/></linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff7b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff7b0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".6" stop-color="#d8fbf7" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></radialGradient>
+    <clipPath id="cFizz"><path d="M0-120C80-120 100-40 92 30 86 95 45 120 0 120-45 120-86 95-92 30-100-40-80-120 0-120Z"/></clipPath>
+    <clipPath id="cPort"><circle cx="0" cy="42" r="70"/></clipPath>
+  </defs>
+  <g id="bg"></g><g id="world"></g><g id="tool" style="pointer-events:none"></g><g id="fx" style="pointer-events:none"></g>
+</svg>
+
+<style>
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;padding:12px;pointer-events:none}
+#hud button,#again{pointer-events:auto;flex:none;width:58px;height:58px;border:0;border-radius:50%;background:var(--cream);box-shadow:0 5px 0 #0003;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:none}
+button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
+#say{flex:1;min-width:0;display:grid;place-items:center;min-height:58px}
+#say p{margin:0;background:var(--cream);border-radius:28px;padding:10px 20px 8px;font-size:clamp(19px,2.6vw,28px);text-align:center;text-wrap:balance;box-shadow:0 5px 0 #0003}
+#say p:empty{display:none}
+.off{visibility:hidden}
+h1{position:fixed;top:76px;top:max(8vh,76px);left:16px;right:16px;margin:0;text-align:center;font-weight:800;font-size:clamp(44px,9vw,92px);line-height:.95;color:var(--cream);text-shadow:0 5px 0 var(--deep);pointer-events:none}
+#go{position:fixed;left:50%;bottom:max(5vh,24px);-webkit-transform:translateX(-50%);transform:translateX(-50%);width:116px;height:116px;border:8px solid var(--cream);border-radius:50%;background:var(--coral);box-shadow:0 8px 0 #0004;display:grid;place-items:center;padding:0;cursor:pointer}
+#again{position:fixed;right:18px;bottom:22px;width:92px;height:92px;background:#ffd84d}
+[hidden]{display:none!important}
+</style>
+<div id="hud">
+  <button id="home" class="off" aria-label="Back to the waiting room"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M4 16 16 5l12 11M8 14v13h16V14" fill="none" stroke="#0b3a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="say" aria-live="polite"><p id="words"></p></div>
+  <button id="snd" aria-label="Sound on or off" aria-pressed="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#0b3a4a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#0b3a4a"/><path id="waves" d="M22 11q4 5 0 10M26 7q7 9 0 18"/><path id="nope" d="m22 12 7 8m0-8-7 8" hidden style="display:none"/></svg></button>
+</div>
+<h1 id="title">Doctor Fizz</h1>
+<button id="go" aria-label="Play"><svg width="56" height="56" viewBox="0 0 56 56"><path d="M17 9 46 28 17 47Z" fill="#fff6e3" stroke="#fff6e3" stroke-width="7" stroke-linejoin="round"/></svg></button>
+<button id="again" aria-label="Play again" hidden><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="#0b3a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 25a15 15 0 1 1-5-11M36 4v11H25"/></svg></button>
+
+<script>
+{
+const $=i=>document.getElementById(i), sea=$('sea'), bg=$('bg'), world=$('world'), fx=$('fx'), tool=$('tool');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
+const RAIN=['#ff5d5d','#ff9a3d','#ffd84d','#6ddc6a','#4cc9f0','#7d8bff','#ff7fc4'];
+let W=500,H=640,K=1;
+
+/* ---------- Sprites. Each is drawn around 0,0 in a box of about 300 ---------- */
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const L=(d,c,w,e='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const eye=(x,y,r)=>`<g class="blink">${C(x,y,r,'#fff')}${C(x,y+r*.1,r*.62,'#1b2440')}${C(x-r*.22,y-r*.2,r*.24,'#fff')}${C(x+r*.24,y+r*.35,r*.11,'#fff')}</g>`;
+// eyes, then a sad half and a happy half; the parent's class shows one
+const face=(y,gap,r,my,mouth=1)=>eye(-gap,y,r)+eye(gap,y,r)
+ +`<g class="s">${L(`M${-gap-r} ${y-r*1.05}L${-gap+r*.7} ${y-r*1.6}M${gap+r} ${y-r*1.05}L${gap-r*.7} ${y-r*1.6}`,'#1b2440',5)}<path class="tear" d="M${gap+r*.7} ${y+r*.7}q-9 13 0 17 9-4 0-17Z" fill="#bdf0ff"/>${mouth?L(`M-15 ${my+9}Q0 ${my-9} 15 ${my+9}`,'#1b2440',5.5):''}</g>`
+ +`<g class="h">${mouth?P(`M-22 ${my-6}Q0 ${my-1} 22 ${my-6}Q20 ${my+20} 0 ${my+20}-20 ${my+20}-22 ${my-6}Z`,'#7a1f3d')+E(0,my+13,11,6,'#ff7f8e'):''}${E(-gap-r*.9,y+r*1.25,r*.55,r*.35,'#ff6f8e','opacity=".55"')}${E(gap+r*.9,y+r*1.25,r*.55,r*.35,'#ff6f8e','opacity=".55"')}</g>`;
+
+const fizz=()=>`
+ ${P('M55 70Q118 84 134 30 164 66 152 104 172 134 152 166 112 134 52 112Z','#e2553f')}
+ ${P('M-14-104Q-2-158 48-172 34-134 50-92Z','#e2553f')}
+ ${P('M-78 0Q-140 14-146 70-108 74-72 52Z','#ff6f59')}${P('M78 0Q132-14 150-62 104-62 72-28Z','#ff6f59')}
+ ${P('M0-120C80-120 100-40 92 30 86 95 45 120 0 120-45 120-86 95-92 30-100-40-80-120 0-120Z','#ff6f59')}
+ <g clip-path="url(#cFizz)">
+  ${P('M48-130Q120-20 40 130H120V-130Z','#d94a3a','opacity=".32"')}
+  ${[[-48,-88,8],[-22,-102,6],[16,-98,8],[46,-82,6],[-70,-58,6],[72,-52,7]].map(s=>C(...s,'#ffd9a8')).join('')}
+  ${E(0,34,68,98,'#fff1d6')}
+  ${P('M-100 34Q-46 40-30 130H-100Z','#fff')}${P('M100 34Q46 40 30 130H100Z','#e9f3f5')}
+  ${P('M-58 37-26 58-34 88Z','#d5e8ec')}${P('M58 37 26 58 34 88Z','#c5dce2')}
+ </g>
+ ${L('M-40 40Q-34 88 0 88 34 88 40 40','#0b5a70',7)}${C(0,92,13,'#ffd84d')}${C(0,92,6,'#fff6c9')}
+ ${P('M58 78c-6-9-19-1-10 9l10 9 10-9c9-10-4-18-10-9Z','#ff6f59')}
+ ${eye(-34,-42,25)}${eye(34,-42,25)}
+ ${E(-60,-8,12,8,'#ff3f6c','opacity=".35"')}${E(60,-8,12,8,'#ff3f6c','opacity=".35"')}
+ ${C(-7,-20,2.6,'#b5443a')}${C(7,-20,2.6,'#b5443a')}
+ ${P('M-34-6Q0 6 34-6 28 30 0 30-28 30-34-6Z','#7a1f3d')}${E(0,24,15,8,'#ff7f8e')}
+ ${P('M-24-3-16 9-8 0ZM-6 0 1 11 8 0ZM11 0 18 9 25-4Z','#fff')}
+ ${L('M-80-78Q0-112 80-78','#0b5a70',9)}${C(0,-96,19,'#dff6fa')}${C(0,-96,19,'none','stroke="#9cc6d1" stroke-width="4"')}${C(-5,-101,6,'#fff')}`;
+
+const TOYS=[
+ P('M-22-26H4V4Q26 4 26 20V26H-22Z','#ff5d5d')+P('M-22-26H4V-16H-22Z','#ffd84d'),
+ E(0,6,24,20,'#7d8bff')+L('M22 0Q36-4 34-14M-22-2Q-38 0-26 16','#7d8bff',7)+E(0,-14,12,5,'#ffd84d')+C(0,-20,5,'#ffd84d'),
+ E(-2,10,26,17,'#ffd84d')+C(14,-12,15,'#ffd84d')+P('M26-14 40-8 26-4Z','#ff8b3d')+C(18,-15,3,'#1b2440')+P('M-18 6Q-6 22 8 8Z','#f0b429'),
+ C(0,0,24,'#fff')+P('M0-24A24 24 0 0 1 24 0L0 0Z','#ff7fc4')+P('M0 24A24 24 0 0 1-24 0L0 0Z','#4cc9f0')+C(0,0,6,'#ffd84d'),
+ P('M-30 0Q-26-28 0-28 26-28 30 0L15-6 0 0-15-6Z','#6ddc6a')+L('M0-2V20Q0 28-9 26','#0b5a70',5)];
+const plaster=c=>`<g transform="rotate(${rnd(-35,35)|0})"><rect x="-30" y="-12" width="60" height="24" rx="12" fill="${c}"/><rect x="-11" y="-12" width="22" height="24" fill="#fff" opacity=".6"/>${[-21,21].map(x=>C(x,-4,2,'#fff')+C(x,4,2,'#fff')).join('')}</g>`;
+const germ=c=>[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a})">${L('M0-18V-29',c,6)}${C(0,-31,5,c)}</g>`).join('')+C(0,0,22,c)+C(-8,-4,6,'#fff')+C(8,-4,6,'#fff')+C(-7,-3,3,'#1b2440')+C(9,-3,3,'#1b2440')+L('M-7 8Q0 3 7 8','#1b2440',3);
+const blob=(c,d)=>P('M-24-6Q-20-28 2-22 24-26 26-4 34 16 12 22-6 32-18 18-34 10-24-6Z',c)+C(-6,-6,6,d)+C(9,6,4,d);
+const T=(i,x,y,s)=>`<g class="t" data-i="${i}" transform="translate(${x} ${y})"><g>${s}</g></g>`;
+
+/* ---------- The eight patients ---------- */
+const PTS=[
+{id:'crab',say:'Crab has boo boos. Tap to stick on bandages!',yay:'All better, Crab!',note:0,tool:()=>plaster('#ff9ecb'),
+ t:[[-122,-62],[122,-62],[-62,22],[62,30],[0,74]],hp:1,
+ art:()=>L('M-70 60Q-120 70-128 112M-55 78Q-90 100-92 128M70 60Q120 70 128 112M55 78Q90 100 92 128','#b8283f',15)+L('M-80 20Q-126 14-122-30M80 20Q126 14 122-30','#b8283f',20)
+  +P('M-122-20C-172-24-172-92-136-112L-124-76-104-112C-76-92-76-28-122-20Z','#e63f57')+P('M122-20C172-24 172-92 136-112L124-76 104-112C76-92 76-28 122-20Z','#e63f57')
+  +L('M-32-20V-58M32-20V-58','#b8283f',13)+E(0,28,102,70,'#e63f57')+P('M60-28Q130 30 40 94 122 90 102 20Z','#b8283f','opacity=".5"')+E(-42,-8,28,11,'#ff8a94','opacity=".7"')+face(-66,32,24,30),
+ mark:()=>C(0,0,17,'#fff0d9','stroke="#7d1129" stroke-width="5"')+L('M-7-7 7 7M7-7-7 7','#7d1129',5),
+ hit(t){t.el.innerHTML=plaster(pick(RAIN.slice(2)));pop(t.el)}},
+{id:'octo',say:'Octopus is all muddy. Scrub, scrub, scrub!',yay:'Sparkly clean, Octopus!',note:2,rub:1,
+ tool:()=>`<rect x="-34" y="-22" width="68" height="44" rx="14" fill="#ffd84d"/>${C(-15,-6,6,'#e5b52c')+C(8,6,7,'#e5b52c')+C(19,-9,4,'#e5b52c')}${C(-22,-26,12,'#fff')+C(-2,-31,15,'#fff')+C(20,-26,11,'#fff')}`,
+ t:[[-52,-100],[46,-106],[74,-44],[-108,72],[108,72],[-40,100],[42,100]],hp:5,
+ art:()=>['M-50 20Q-80 90-138 62','M50 20Q80 90 138 62','M-36 30Q-62 124-112 122','M36 30Q62 124 112 122','M-15 30Q-10 106-36 128','M15 30Q10 106 36 128'].map((d,i)=>L(d,i%2?'#7443bd':'#8f5bd8',32)).join('')
+  +P('M0-138C70-138 96-80 84-20 78 30 50 52 0 52-50 52-78 30-84-20-96-80-70-138 0-138Z','#8f5bd8')+P('M44-124Q104-30 24 50 78 40 84-20 96-90 44-124Z','#5f33a3','opacity=".4"')+E(-34,-108,24,13,'#c7a2f5','opacity=".8"')
+  +[[-118,66],[-94,118],[94,118],[118,66]].map(a=>C(...a,6,'#dcc2ff')).join('')+face(-38,34,26,8),
+ mark:()=>blob('#7a5230','#5c3b20'),hit(t){t.el.style.opacity=.3+.7*t.hp/5;puff(t,'#fff')},clear(t){t.el.innerHTML=''}},
+{id:'puff',say:'Pufferfish has a big burp stuck. Tap tap tap!',yay:'BUUURP! Much better!',note:4,
+ tool:()=>L('M-6 24V-8M-6-8V-26','#ffcf9e',17)+P('M-26 12Q-26-8-8-8H18Q30-8 28 12 26 38 4 38-22 38-26 12Z','#ffcf9e')+L('M6-4V8M17-2V8','#e09b62',4),
+ t:[[0,0]],hp:6,far:230,
+ art:()=>Array.from({length:16},(_,i)=>`<g transform="rotate(${i*22.5})">${P('M-11-84 0-116 11-84Z','#f09a1c')}</g>`).join('')+P('M-80-10Q-142-44-134 22-118 52-78 22Z','#ff9a3d')+P('M80-10Q142-44 134 22 118 52 78 22Z','#ff9a3d')
+  +C(0,0,92,'#ffc93c')+P('M-84 22A92 92 0 0 0 84 22Q0 62-84 22Z','#fff3cf')+P('M50-77A92 92 0 0 1 40 83Q92 10 50-77Z','#e8961a','opacity=".4"')+[[-40,-66,9],[0,-76,7],[38,-62,10]].map(a=>C(...a,'#f09a1c')).join('')+face(-20,36,25,26),
+ mark:()=>'',hit(t){const s=1+(6-t.hp)*.085;$('grow').style.transform=`scale(${s})`;bubbles(pt.x,pt.y+20,3);A.boing(6-t.hp)},
+ end(){$('grow').style.transform='scale(.92)';bubbles(pt.x,pt.y+30,calm?8:34,1);A.burp()}},
+{id:'angler',say:'Yucky teeth! Brush, brush, brush!',yay:'What a shiny smile!',note:5,rub:1,
+ tool:()=>L('M-4 4 74 62','#ff7fc4',15)+`<g transform="rotate(37)"><rect x="-38" y="-16" width="44" height="15" rx="7" fill="#ff7fc4"/><rect x="-35" y="-32" width="38" height="17" rx="4" fill="#fff"/><path d="M-30-32v16M-20-32v16M-10-32v16" stroke="#4cc9f0" stroke-width="4"/></g>`,
+ t:[[-62,24],[-21,20],[21,20],[62,24],[-42,72],[0,80],[42,72]],hp:4,
+ art:()=>L('M-10-92Q10-150 62-134','#2b3680',9)+C(68,-128,44,'url(#glow)')+C(68,-128,17,'#fff3a0')+P('M110 0Q170-60 158 6 172 66 108 40Z','#5665c4')+P('M-112 6Q-158-10-150 40-128 58-104 40Z','#5665c4')
+  +E(0,10,128,108,'#3f4ea8')+P('M70-80Q160 20 40 113 128 96 128 10 128-50 70-80Z','#27327c','opacity=".6"')+E(-58,-66,28,12,'#8290e6','opacity=".7"')
+  +P('M-98 6Q0-14 98 6 98 104 0 104-98 104-98 6Z','#5a1534')+E(0,92,44,13,'#ff7f8e')
+  +[-62,-21,21,62].map(x=>`<rect x="${x-17}" y="${-4+Math.abs(x)*.08}" width="34" height="42" rx="13" fill="#fffdf2"/>`).join('')+[-42,0,42].map(x=>`<rect x="${x-16}" y="${60+(x?-6:2)}" width="32" height="36" rx="12" fill="#f4eedb"/>`).join('')+face(-46,40,26,0,0),
+ mark:()=>`<g transform="scale(.72)">${blob('#8fae3a','#6b8526')}</g>`,hit(t){t.el.style.opacity=.3+.7*t.hp/4;puff(t,'#c9fff6')},clear(t){t.el.innerHTML=star(15,'#ffd84d');fade(t.el)}},
+{id:'whale',say:'What did Whale gobble up? Tap to pull it out!',yay:'Silly Whale! Tummy all better!',note:7,
+ tool:()=>L('M0 34V-4M0-4H-22V-28M0-4H22V-28','#ffd84d',11)+C(-22,-32,8,'#ff6f59')+C(22,-32,8,'#ff6f59'),
+ t:[[-34,14],[32,12],[0,48],[-36,76],[36,78]],hp:1,
+ art:()=>P('M104 10Q152-10 142-66 118-70 112-104 146-112 154-84 170-112 198-92 188-60 164-60 176 30 96 74Z','#2f74c4')+P('M-120 40Q-166 66-150 100-116 104-92 74Z','#2f74c4')
+  +E(0,14,138,112,'#4a9be8')+P('M70-82Q170 20 50 118 138 96 138 14 138-46 70-82Z','#245fa8','opacity=".45"')+P('M-132 44Q0 6 132 44 108 126 0 126-108 126-132 44Z','#e8f6ff')+E(-66,-60,30,12,'#a5d4ff','opacity=".8"')
+  +C(0,42,78,'#ffb72b')+C(0,42,70,'#0c4a66')+`<g class="h" clip-path="url(#cPort)">${P('M0 88c-60-42-30-84 0-54 30-30 60 12 0 54Z','#ff6f8e')}</g>`+L('M-52 14Q-40-10-14-18','#fff',7,'opacity=".6"')+`<g transform="translate(0 -4)">${eye(-88,-24,20)+eye(88,-24,20)}</g>`
+  +`<g class="s">${L('M-106-52-78-60M106-52 78-60','#1b2440',5)}<path class="tear" d="M100-6q-9 13 0 17 9-4 0-17Z" fill="#bdf0ff"/></g>`+`<g class="h">${E(-106,4,13,8,'#ff6f8e','opacity=".6"')+E(106,4,13,8,'#ff6f8e','opacity=".6"')}${L('M-22-56Q0-40 22-56','#1b2440',6)}</g><g class="s">${L('M-16-48Q0-60 16-48','#1b2440',6)}</g>`,
+ mark:i=>`<g transform="scale(.92)">${TOYS[i]}</g>`,hit(t,i){const p=at(t);t.el.innerHTML='';fly(TOYS[i],p.x,p.y);bubbles(p.x,p.y,6)}},
+{id:'turtle',say:'Turtle is too hot! Tap to cool him down!',yay:'Ahhh, nice and cool!',note:9,
+ tool:()=>ice(),t:[[0,-20]],hp:6,far:230,
+ art:()=>P('M-70 10Q-150-20-156 40-140 76-66 62Z','#5fc36a')+P('M70 10Q150-20 156 40 140 76 66 62Z','#4aa957')+E(-52,116,32,20,'#5fc36a')+E(52,116,32,20,'#4aa957')
+  +E(0,34,106,96,'#1f7a5c')+P('M62-44Q136 30 40 126 106 108 106 34 106-20 62-44Z','#10553f','opacity=".55"')+E(0,52,76,72,'#ffe6a8')+L('M0 6V122M-70 36H70M-70 80H70','#e2bd6c',6)
+  +E(0,-60,74,66,'#5fc36a')+`<ellipse id="fever" cx="0" cy="-60" rx="74" ry="66" fill="#ff3b30" opacity=".8" class="s"/>`+E(-32,-104,20,8,'#c5f5c0','opacity=".6"')+face(-66,30,23,-24)
+  +`<g class="s" transform="translate(128 -84)"><rect x="-13" y="-50" width="26" height="104" rx="13" fill="#fff"/><rect id="merc" x="-5" y="-40" width="10" height="92" fill="#ff3b30" style="transform-origin:50% 100%;transition:transform .3s"/>${C(0,62,20,'#fff')+C(0,62,14,'#ff3b30')}</g>`,
+ mark:()=>'',hit(t){const n=t.hp;$('fever').setAttribute('opacity',n*.13);$('merc').style.transform=`scaleY(${.15+n*.14})`;const a=[[0,-128],[-46,-116],[46,-116],[-24,-152],[24,-152],[0,-180]][5-n];
+  const g=add($('extra'),`<g transform="translate(${a})"><g>${ice()}</g></g>`);pop(g.firstChild);A.tink(5-n);puff({x:a[0],y:a[1]},'#dffaff')}},
+{id:'jelly',say:'Jellyfish lost her glow. Tap to paint a rainbow!',yay:'Glowing like a rainbow!',note:11,
+ tool:()=>L('M8 8 50 50','#ff7fc4',11)+star(27,'#ffd84d'),
+ t:[[-72,96],[-36,112],[0,98],[36,112],[72,96],[-38,-94],[40,-90]],hp:1,
+ art:()=>`<g class="h">${C(0,-20,170,'url(#glow)')}</g>`+[-72,-36,0,36,72].map((x,i)=>L(`M${x*.92} 14q-16 28 0 54t0 ${i%2?66:50}`,'#b9c6cc',17,`id="j${i}"`)).join('')
+  +`<path id="bell" d="M-108 12C-112-150 112-150 108 12Q90 36 72 14 54 36 36 14 18 36 0 14-18 36-36 14-54 36-72 14-90 36-108 12Z" fill="#d3dde1"/>`+P('M58-88Q116-20 78 20 104 34 108 12 112-60 58-88Z','#5a6f7a','opacity=".22"')+E(-54,-66,14,26,'#fff','opacity=".6" transform="rotate(28 -54 -66)"')+face(-36,34,25,-2),
+ mark:i=>i>4?C(0,0,14,'#aebdc4'):C(0,0,11,'#d9e2e6'),hit(t,i){const c=RAIN[i];if(i<5)$('j'+i).setAttribute('stroke',c);t.el.innerHTML=star(i>4?24:14,i>4?c:'#fff');pop(t.el);A.pling(i)},end(){$('bell').setAttribute('fill','#ffa6d6')}},
+{id:'horse',say:'Achoo! Pop the sneezy germs!',yay:'No more sneezes!',note:12,
+ tool:()=>C(0,-6,30,'none','stroke="#ff7fc4" stroke-width="10"')+L('M0 28V58','#ff7fc4',11)+C(0,-6,25,'url(#bub)'),
+ t:[0,1,2,3,4,5].map(i=>[0,0,i]),hp:1,far:78,
+ art:()=>L('M8 60Q26 122-14 126-46 122-32 98-18 86-10 102','#ff8b3d',25)+P('M36-6Q92-30 88 24 84 56 38 48Z','#ffd84d')+L('M50 2 78-4M52 20H80M50 36 74 42','#eba92a',5)
+  +E(0,18,48,68,'#ff8b3d')+E(-10,20,29,54,'#ffe0b0')+L('M-34 0H14M-36 20H16M-32 40H12','#f3b878',5)+P('M-40-104-46-140-16-122 0-152 16-122 46-140 40-104Z','#ffd84d')
+  +E(0,-74,58,48,'#ff8b3d')+P('M34-112Q74-70 28-30 58-40 58-74 56-98 34-112Z','#c95a12','opacity=".45"')+E(0,-44,31,23,'#ffb676')+C(-9,-52,4,'#b04f12')+C(9,-52,4,'#b04f12')+face(-86,31,21,-37),
+ mark:i=>germ(['#7ed957','#b7e23c','#4fd1a1'][i%3]),hit(t){const p=at(t);t.el.innerHTML='';bubbles(p.x,p.y,5);burst(p.x,p.y,8,['#7ed957','#eaffd0'])}}
+];
+function ice(){return `<rect x="-24" y="-24" width="48" height="48" rx="12" fill="#bdf0ff" opacity=".94"/><rect x="-24" y="-24" width="48" height="48" rx="12" fill="none" stroke="#fff" stroke-width="4"/>${L('M-12 4V-12H4','#fff',6)}`}
+function star(r,c){let d='';for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.52:r;d+=(i?'L':'M')+(Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1)}return `<path d="${d}Z" fill="${c}" stroke="${c}" stroke-width="${r*.2}" stroke-linejoin="round"/>`}
+
+/* ---------- Small animation helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+function add(p,html){const g=document.createElementNS(NS,'g');g.innerHTML=html;const n=g.firstElementChild;p.append(n);return n}
+const anim=(el,k,o)=>{if(!el)return;const a=el.animate(k,{easing:'ease-out',...o,duration:calm?Math.min(300,o.duration):o.duration});return a};
+const pop=el=>{const e=el.firstElementChild||el;e.style.transformOrigin='50% 50%';anim(e,[{scale:.2},{scale:1.35},{scale:1}],{duration:340})};
+const fade=el=>{const a=anim(el,[{opacity:1},{opacity:1},{opacity:0}],{duration:900});a.onfinish=()=>el.innerHTML=''};
+const jump=(el,h=26)=>{el&&!calm&&(el.style.transformOrigin='50% 100%',anim(el,[{transform:'none'},{transform:`translateY(${-h}px) scale(.94,1.08)`},{transform:'scale(1.07,.92)'},{transform:'none'}],{duration:420}))};
+function part(html,x,y,dx,dy,ms,o={}){if(fx.childElementCount>150)return;const g=add(fx,`<g transform="translate(${x} ${y})"><g>${html}</g></g>`);const e=g.firstElementChild;e.style.transformOrigin='50% 50%';
+ const a=anim(e,[{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${dx*.75}px,${dy*.8}px) scale(1) rotate(${o.r||0}deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy+(o.g||0)}px) scale(${o.s??.7}) rotate(${(o.r||0)*2}deg)`,opacity:0}],{duration:ms});a.onfinish=()=>g.remove()}
+const bub=r=>C(0,0,r,'url(#bub)','stroke="#fff" stroke-width="2.5" stroke-opacity=".8"')+C(-r*.35,-r*.35,r*.2,'#fff');
+function bubbles(x,y,n,big){for(let i=0;i<n;i++)part(bub(rnd(6,big?34:17)),x+rnd(-20,20),y,rnd(-60,60)*(big?3.4:1),-rnd(90,big?460:240),rnd(800,1900),{s:1.2})}
+function burst(x,y,n,cs=RAIN){for(let i=0;i<(calm?n/3:n);i++){const a=rnd(0,6.28),d=rnd(50,130);part(i%2?star(rnd(7,14),pick(cs)):C(0,0,rnd(4,9),pick(cs)),x,y,Math.cos(a)*d,Math.sin(a)*d,rnd(450,850),{r:120,g:30})}}
+function confetti(){for(let i=0;i<(calm?12:60);i++)setTimeout(()=>part(i%3?`<rect x="-7" y="-5" width="14" height="10" rx="3" fill="${pick(RAIN)}"/>`:star(12,pick(RAIN)),rnd(0,W),-20,rnd(-60,60),H*rnd(.6,1.05),rnd(1500,2800),{r:rnd(-300,300),s:1}),i*22)}
+function puff(t,c){const p=at(t);for(let i=0;i<4;i++)part(C(0,0,rnd(6,13),c,'opacity=".9"'),p.x+rnd(-14,14),p.y+rnd(-14,14),rnd(-40,40),rnd(-60,-10),600)}
+function fly(s,x,y){const g=add(fx,`<g transform="translate(${x} ${y})"><g>${s}</g></g>`),e=g.firstElementChild;e.style.transformOrigin='50% 50%';const dx=rnd(-1,1)*W*.35;
+ anim(e,[{transform:'scale(1)'},{transform:`translate(${dx*.5}px,-170px) scale(2.6) rotate(200deg)`,offset:.45},{transform:`translate(${dx}px,${H}px) scale(1.6) rotate(560deg)`}],{duration:1500}).onfinish=()=>g.remove()}
+
+/* ---------- Sound: synthesised effects, an original tune and a spoken voice ---------- */
+let on=true,ac,out,mus;
+const A={
+ start(){try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=.55;const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);tune()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}},
+ n(f,d=.2,ty='sine',v=.3,to=0,w=0){if(!ac||!on)return;const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.03)},
+ bub(){const f=rnd(300,620);A.n(f,.13,'sine',.28,f*2.3)},
+ pop(){A.n(520,.09,'triangle',.35,1300);A.n(1568,.16,'sine',.13,0,.06)},
+ boing(i){A.n(150+i*38,.32,'triangle',.4,320+i*70)},
+ burp(){for(let i=0;i<9;i++)A.n(105-i*4+(i%2)*26,.11,'sawtooth',.3,60,i*.07)},
+ tink(i){A.n(1046*2**(-i*2/12),.4,'sine',.25);A.n(2093*2**(-i*2/12),.2,'sine',.1)},
+ pling(i){const f=392*2**([0,2,4,7,9,12,16][i]/12);A.n(f,.6,'triangle',.32);A.n(f*2,.4,'sine',.13)},
+ rub(){A.n(rnd(700,1100),.06,'triangle',.12,rnd(1300,1700))},
+ tada(){[0,4,7,12,7,12,16].forEach((s,i)=>A.n(392*2**(s/12),.34,'triangle',.3,0,i*.1));[0,4,7,12].forEach(s=>A.n(392*2**(s/12),1,'triangle',.14,0,.75))}
+};
+// An original 32-step calypso loop: leaping melody over a walking bass (semitones above G3)
+const MEL=[12,,16,,,9,,12, ,14,,17,21,,17,, 16,,,12,19,,16,, 14,,11,,7,,,,],BAS=[0,,,7,,,4,,5,,,9,,,12,,0,,,4,,,7,,2,,,7,,,11,,];
+let step=0,nextT=0,party=false;
+function tune(){mus=ac.createGain();mus.gain.value=.3;mus.connect(out);nextT=ac.currentTime+.1;setInterval(()=>{if(ac.state!=='running')return;if(nextT<ac.currentTime-.3)nextT=ac.currentTime+.05;const q=party?.105:.14;
+ while(nextT<ac.currentTime+.25){const v=(s,ty,g,d,b)=>{if(s==null||!on)return;const o=ac.createOscillator(),e=ac.createGain();o.type=ty;o.frequency.value=b*2**(s/12);e.gain.setValueAtTime(g,nextT);e.gain.exponentialRampToValueAtTime(.001,nextT+d);o.connect(e).connect(mus);o.start(nextT);o.stop(nextT+d)};
+  v(MEL[step],'triangle',.34,.3,196);v(BAS[step],'sine',.55,.28,98);if(step%4==2)v(40,'square',.035,.04,196);if(party&&step%4==0)v(-18,'sine',.9,.14,196);step=(step+1)%32;nextT+=q}},90)}
+let hush;
+function say(s){$('words').textContent=s;if(!on)return;try{const y=window.speechSynthesis;if(!y)return;y.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.pitch=1.4;u.rate=.95;if(mus)mus.gain.value=.12;clearTimeout(hush);hush=setTimeout(()=>{if(mus)mus.gain.value=.3},2600);y.speak(u)}catch(e){}}
+function quiet(){try{speechSynthesis.cancel()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ac&&ac.suspend();quiet()}else ac&&ac.resume()});
+
+/* ---------- Scenes ---------- */
+let scene='title',healed=[],cur=null,pt={x:0,y:0,s:1},doc={x:0,y:0,s:1},tg=[],lock=0,idle=0,gen=0,spots=[];
+const at=t=>({x:pt.x+t.x*pt.s,y:pt.y+t.y*pt.s});
+const actor=(inner,x,y,s,cls,id='')=>`<g ${id?`id="${id}"`:''} class="${cls}" transform="translate(${x} ${y}) scale(${s})"><g class="bob" style="animation-delay:${-rnd(0,3)}s"><g class="jig">${inner}</g></g></g>`;
+
+function size(){const w=innerWidth||400,h=innerHeight||700;K=Math.min(w/500,h/640);W=w/K;H=h/K;sea.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const reef=(y,c,n,s)=>{let d=`M-20 ${H}V${y}`;for(let i=0;i<=n;i++){const x=i*W/n;d+=`Q${x-W/n*.5} ${y-(i*37%5)*s} ${x} ${y-(i*53%7)*s*.6}`}return P(d+`L${W+20} ${H}Z`,c)};
+ const weed=(x,y,h,c)=>`<g class="sway" style="animation-delay:${-(x%4)}s">${L(`M${x} ${y}q${-h*.18} ${-h*.28} 0 ${-h*.5}t0 ${-h*.5}`,c,17)}${L(`M${x+22} ${y}q${h*.14} ${-h*.2} 0 ${-h*.34}t0 ${-h*.34}`,c,13)}</g>`;
+ const coral=(x,y,c,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${L('M0 0V-70M0-26Q-34-30-34-66M0-40Q32-44 30-84M-34-50Q-54-56-52-76',c,17)}</g>`;
+ bg.innerHTML=`<rect width="${W}" height="${H}" fill="url(#water)"/>`+[.08,.3,.52,.8].map((p,i)=>P(`M${W*p} -10h${50+i*16}l${-W*.1-60} ${H*.8}h${-120}Z`,'url(#ray)',`opacity="${.8-i*.12}"`)).join('')
+ +reef(H*.66,'#35bdbd',7,15)+reef(H*.76,'#1897a3',5,17)+weed(W*.05,H*.94,H*.34,'#0f7d6d')+weed(W*.93,H*.93,H*.42,'#0f7d6d')
+ +P(`M0 ${H*.87}Q${W*.25} ${H*.8} ${W*.5} ${H*.85}T${W} ${H*.84}V${H}H0Z`,'#ffd79a')+P(`M0 ${H*.94}Q${W*.3} ${H*.88} ${W*.6} ${H*.94}T${W} ${H*.92}V${H}H0Z`,'#f7bd76')
+ +coral(W*.13,H*.9,'#ff7fa8',.85)+coral(W*.86,H*.91,'#ff9a3d',1)+weed(W*.97,H*.98,H*.17,'#3fbf74')
+ +[.3,.44,.7].map((p,i)=>`<g transform="translate(${W*p} ${H*(.955+i%2*.02)})">${E(0,0,13,8,['#fff1d6','#ff9ecb','#fff1d6'][i])}</g>`).join('')}
+
+function place(){const land=W>H*1.12;doc=land?{x:Math.max(140,W*.17),y:H-155,s:1.02}:{x:92,y:H-88,s:Math.min(.72,H/1300)};
+ pt.s=Math.min(1.5,(land?W*.62:W)/375,(H-(land?210:300))/320);pt.x=land?W*.62:W/2;pt.y=land?H*.55:H*.48}
+
+function draw(){place();const land=W>H*1.12;
+ if(scene==='title'){const s=Math.min(1.75,H/470,W/330),y=H*.52;
+  world.innerHTML=actor(PTS[1].art(),W*.12,H*.72,.8,'happy')+actor(PTS[4].art(),W*.86,H*.4,.62,'happy')+actor(PTS[0].art(),W*.88,H*.8,.72,'happy')+(land?actor(PTS[6].art(),W*.24,H*.36,.5,'happy')+actor(PTS[5].art(),W*.7,H*.84,.55,'happy'):'')+actor(fizz(),W/2,y,s*.92,'','doc');doc={x:W/2,y,s};world.querySelectorAll('[id^=j],#bell').forEach(e=>e.id==='bell'?e.setAttribute('fill','#ffa6d6'):e.setAttribute('stroke',RAIN[+e.id[1]]))}
+ if(scene==='home'||scene==='party'){const pa=scene==='party',top=118/Math.max(K,.8);let x0=0,w=W,h,cols=4;
+  if(land){x0=W*.33;w=W*.65;h=H-top-20;doc={x:W*.17,y:H*.6,s:Math.min(1.25,W*.3/290)}}else{cols=H>860?3:4;h=H-top-265;doc={x:W/2,y:H-128,s:.92}}
+  const rows=Math.ceil(8/cols),r=Math.min(w/cols,h/rows)*.46;
+  spots=PTS.map((p,i)=>{const rw=i/cols|0,n=Math.min(cols,8-rw*cols);return{x:x0+w/2+(i%cols-(n-1)/2)*w/cols,y:top+(rw+.5)*h/rows,r}});
+  world.innerHTML=(pa?`<g transform="translate(${W/2} ${H*.45})"><g class="spin">${Array.from({length:14},(_,i)=>P(`M0 0L${Math.cos(i*.4488)*W*1.3} ${Math.sin(i*.4488)*W*1.3} ${Math.cos(i*.4488+.2244)*W*1.3} ${Math.sin(i*.4488+.2244)*W*1.3}Z`,RAIN[i%7],'opacity=".42"')).join('')}</g></g>`:'')
+  +PTS.map((p,i)=>{const s=spots[i],ok=healed.includes(p.id);return `<g id="p${i}">${pa?'':C(s.x,s.y,s.r,'url(#bub)','stroke="#fff" stroke-width="4"')}<g ${pa?`class="dance" style="animation-delay:${-i*.13}s"`:''}>${actor(p.art()+(ok?'':p.t.map((t,j)=>p.id==='horse'?T(j,Math.cos(j)*105,Math.sin(j*1.05)*95,p.mark(j)):T(j,t[0],t[1],p.mark(j))).join('')),s.x,s.y,r/178,ok?'happy':'sad')}</g>${ok&&!pa?`<g transform="translate(${s.x+r*.68} ${s.y-r*.66})">${C(0,0,r*.3,'#fff')+star(r*.2,'#ffb72b')}</g>`:''}</g>`}).join('')
+  +`<g ${pa?'class="dance"':''}>${actor(fizz(),doc.x,doc.y,doc.s,'','doc')}</g>`;
+  // the dressed-up copies on the waiting room bubbles need no ids of their own
+  world.querySelectorAll('[id^=j],#bell,#fever,#merc').forEach(e=>{if(healed.includes('jelly')){if(e.id==='bell')e.setAttribute('fill','#ffa6d6');if(/^j\d/.test(e.id))e.setAttribute('stroke',RAIN[+e.id[1]])}e.removeAttribute('id')})}
+ if(scene==='visit'){
+  world.innerHTML=`<g id="bed">${E(0,0,185,34,'#0a5a6c','opacity=".35"')}${P('M-180-8Q-150-46-100-30-60-60 0-38 60-60 100-30 150-46 180-8 130 44 0 44-130 44-180-8Z','#ff9ecb')}${L('M-108-22-74 32M-42-36-26 38M42-36 26 38M108-22 74 32','#ea6fa8',7)}</g>`
+  +actor(`<g id="grow" style="transform-origin:50% 60%;transition:transform .22s cubic-bezier(.3,2,.5,1)">${cur.art()}</g><g id="marks">${tg.map((t,i)=>T(i,t.x,t.y,cur.mark(i))).join('')}</g><g id="extra"></g>`,0,0,1,'sad','pt')+actor(fizz(),0,0,1,'','doc');
+  tg.forEach((t,i)=>t.el=$('marks').children[i].firstElementChild);if(cur.id==='turtle')$('pt').querySelector('.bob').classList.add('shiver');fit()}
+}
+function fit(){place();$('pt').setAttribute('transform',`translate(${pt.x} ${pt.y}) scale(${pt.s})`);$('doc').setAttribute('transform',`translate(${doc.x} ${doc.y}) scale(${doc.s})`);$('bed').setAttribute('transform',`translate(${pt.x} ${pt.y+128*pt.s}) scale(${pt.s})`);holdTool(doc.x+125*doc.s,doc.y-75*doc.s)}
+const holdTool=(x,y)=>tool.setAttribute('transform',`translate(${x} ${y}) scale(${Math.min(1.25,pt.s)})`);
+
+function go(s,p){gen++;scene=s;party=s==='party';lock=performance.now()+450;idle=performance.now();tool.innerHTML='';hint(null);$('title').hidden=$('go').hidden=s!=='title';$('again').hidden=s!=='party';$('home').classList.toggle('off',s!=='visit');
+ if(s==='visit'){cur=p;tg=p.t.map(t=>({x:t[0],y:t[1],k:t[2]||0,hp:p.hp}));tool.innerHTML=p.tool()}else cur=null;
+ if(s!=='title')for(let i=0;i<(calm?4:26);i++)part(bub(rnd(18,52)),rnd(0,W),H+40,rnd(-30,30),-H*rnd(.7,1.2),rnd(700,1500),{s:1.2});
+ draw();
+ if(s==='home')say(healed.length?pick(['Who is next?','Who needs help now?','Pick a friend!']):'Hello! I am Doctor Fizz. Who needs help?');
+ if(s==='visit')say(p.say);
+ if(s==='party'){say('Everyone is better! Dance party!');confetti();A.tada()}}
+
+function hitT(t,i){if(t.hp<=0||!cur)return;t.hp--;idle=performance.now();hint(null);
+ if(cur.rub)A.rub();else A.pop();
+ cur.hit(t,i);if(t.hp<=0){if(cur.clear){cur.clear(t);A.pop();const p=at(t);burst(p.x,p.y,8)}else if(cur.hp===1){const p=at(t);burst(p.x,p.y,9)}jump(document.querySelector('#doc .jig'))}
+ if(!cur.rub)jump(document.querySelector('#pt .jig'),12);
+ if(tg.every(t=>t.hp<=0))finish()}
+function finish(){const c=cur,g=gen;cur=null;tool.innerHTML='';if(c.end)c.end();if(!healed.includes(c.id))healed.push(c.id);
+ setTimeout(()=>{if(g!==gen)return;const e=$('pt');e.setAttribute('class','happy');const b=e.querySelector('.bob');b.setAttribute('class','dance');$('doc').querySelector('.bob').setAttribute('class','dance');A.tada();say(c.yay);confetti();
+  const s=add(fx,`<g transform="translate(${pt.x} ${pt.y-20})"><g>${star(120,'#fff')+star(100,'#ffd84d')+P('M0 44c-60-42-30-84 0-54 30-30 60 12 0 54Z','#ff6f59')}</g></g>`),q=s.firstElementChild;q.style.transformOrigin='50% 50%';anim(q,[{transform:'scale(0) rotate(-200deg)'},{transform:'scale(1.25) rotate(12deg)',offset:.25},{transform:'scale(1)',offset:.35},{transform:'scale(1)',offset:.75},{transform:'scale(0) rotate(90deg)'}],{duration:1500}).onfinish=()=>s.remove()},c.end?550:250);
+ setTimeout(()=>{if(g===gen)go(healed.length>=8?'party':'home')},4600)}
+
+/* ---------- Input: forgiving. The nearest thing gets the tap, and rubbing works without pressing ---------- */
+const xy=e=>({x:e.clientX/K,y:e.clientY/K});
+function near(p,max){let b=-1,bd=max;tg.forEach((t,i)=>{if(t.hp<=0)return;const q=at(t),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=i}});return b}
+function down(p){idle=performance.now();hint(null);A.bub();bubbles(p.x,p.y,2);
+ if(performance.now()<lock)return;
+ if(scene==='title')return begin();
+ const onDoc=Math.hypot(p.x-doc.x,p.y-doc.y)<120*doc.s;
+ if(scene==='home'||scene==='party'){const i=spots.findIndex(s=>Math.hypot(s.x-p.x,s.y-p.y)<s.r*1.12);
+  if(i>=0){if(scene==='party'){A.pling(i%7);burst(spots[i].x,spots[i].y,10);jump(document.querySelector(`#p${i} .jig`),60)}else go('visit',PTS[i]);return}}
+ if(scene==='visit'&&cur){holdTool(p.x,p.y);const i=near(p,(cur.far||95)*pt.s);if(i>=0)return hitT(tg[i],i)}
+ if(onDoc){const j=document.querySelector('#doc .jig');jump(j,50);A.boing(3);burst(doc.x,doc.y-80*doc.s,8)}}
+let last=0;
+sea.addEventListener('pointerdown',e=>{e.preventDefault();A.start();try{sea.releasePointerCapture(e.pointerId)}catch(_){}down(xy(e))});
+sea.addEventListener('pointermove',e=>{if(scene!=='visit'||!cur)return;const p=xy(e);holdTool(p.x,p.y);const n=performance.now();if(n<lock||n-last<70)return;
+ if(cur.rub||(cur.hp===1&&e.buttons)){const i=near(p,48*pt.s);if(i>=0){last=n;hitT(tg[i],i)}}});
+sea.addEventListener('pointerup',()=>A.start());
+for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
+// Keyboard: any key helps with the next thing, so mashing works too
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest?.('button'))return;e.preventDefault();A.start();
+ if(scene==='title')return begin();if(performance.now()<lock)return;const n=next();if(n)down(n);else down({x:rnd(0,W),y:rnd(H*.3,H)})});
+function next(){if(scene==='home'){const i=PTS.findIndex(p=>!healed.includes(p.id));return i<0?null:spots[i]}if(scene==='party')return pick(spots);if(cur){const t=tg.find(t=>t.hp>0);return t&&at(t)}}
+function begin(){A.start();go(healed.length>=8?'party':'home')}
+$('go').onclick=begin;$('home').onclick=()=>{A.bub();go('home')};$('again').onclick=()=>{healed=[];go('home')};
+$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('waves').style.display=on?'':'none';$('nope').style.display=on?'none':'';if(!on)quiet();else{A.start();A.pop()}};
+
+/* ---------- Loop: orbiting germs and a hint ring for little ones who pause ---------- */
+let ring;
+function hint(p){if(!p){ring&&ring.remove();ring=null;return}if(ring)return;ring=add(fx,`<g transform="translate(${p.x} ${p.y})"><circle class="ring" r="${scene==='home'?p.r:62}" fill="none" stroke="#ffd84d" stroke-width="12"/></g>`)}
+function tick(n){if(cur&&cur.id==='horse')tg.forEach((t,i)=>{const a=n/(calm?9000:3400)+i*1.047;t.x=Math.cos(a)*132;t.y=Math.sin(a)*112-8+Math.sin(n/300+i*2)*8;t.el.parentNode.setAttribute('transform',`translate(${t.x} ${t.y})`)});
+ if(n-idle>4500&&scene!=='title'&&scene!=='party'){const p=next();if(p&&(scene==='home'||cur)){if(!ring)hint(p);else ring.setAttribute('transform',`translate(${p.x} ${p.y})`)}}
+ requestAnimationFrame(tick)}
+let rz;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{size();hint(null);if(scene==='visit')fit();else draw()})});
+function boot(d){healed=(Array.isArray(d?.healed)?d.healed:[]).filter(i=>PTS.some(p=>p.id===i));size();draw();requestAnimationFrame(tick)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({healed}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
