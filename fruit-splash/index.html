@@ -77,7 +77,25 @@ function sprite(fn){var c=document.createElement('canvas');c.width=c.height=S;fn
 KINDS.forEach(function(k){k.a=sprite(k.whole);k.b=sprite(k.cut)});
 
 /* ---------- Sound ---------- */
-function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+// iPads in silent mode mute Web Audio but not <audio>. Looping a silent <audio> clip
+// switches Safari to media playback, so the sound effects are heard too.
+var quiet=null;
+function silentClip(){
+  var n=4000,h='RIFF'+le(36+n,4)+'WAVEfmt '+le(16,4)+le(1,2)+le(1,2)+le(8000,4)+le(8000,4)+le(1,2)+le(8,2)+'data'+le(n,4);
+  return 'data:audio/wav;base64,'+btoa(h+new Array(n+1).join('\x80'));
+}
+function le(v,bytes){var s='';while(bytes--){s+=String.fromCharCode(v&255);v>>=8}return s}
+function unlock(){
+  try{
+    if(!quiet){quiet=new Audio(silentClip());quiet.loop=true}
+    if(quiet.paused){var p=quiet.play();if(p&&p.catch)p.catch(function(){})}
+  }catch(e){}
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=='running'){ac.resume();var b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,22050);b.connect(ac.destination);b.start(0)}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&quiet)quiet.pause()});
 function tone(f,t,len,type,vol,to){
   if(!sound||!ac)return;
   try{var o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+len);v.gain.setValueAtTime(vol,n);v.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(v);v.connect(ac.destination);o.start(n);o.stop(n+len+.02)}catch(e){}
