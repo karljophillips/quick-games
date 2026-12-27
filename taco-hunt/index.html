@@ -64,13 +64,15 @@ const taco=(a,b)=>`<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="24" 
 const ball=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="#378ADD" stroke="#0C447C" stroke-width="3"/><path d="M14 50 H86 M50 12 V88" stroke="#E6F1FB" stroke-width="5"/></svg>`;
 const apple=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="38" cy="58" r="26" fill="#E24B4A"/><circle cx="62" cy="58" r="26" fill="#E24B4A"/><rect x="47" y="16" width="6" height="20" rx="3" fill="#633806"/><ellipse cx="64" cy="24" rx="13" ry="7" fill="#639922"/></svg>`;
 const fish=`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="45" cy="50" rx="30" ry="20" fill="#7F77DD" stroke="#3C3489" stroke-width="3"/><path d="M72 50 L94 32 L94 68 Z" fill="#7F77DD" stroke="#3C3489" stroke-width="3"/><circle cx="30" cy="45" r="5" fill="#26215C"/></svg>`;
+const flower=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 V94" stroke="#3B6D11" stroke-width="6" stroke-linecap="round"/><ellipse cx="64" cy="82" rx="13" ry="6" fill="#639922" transform="rotate(-25 64 82)"/>${[0,72,144,216,288].map(a=>`<circle cx="50" cy="19" r="15" fill="#F266A8" stroke="#A3256B" stroke-width="3" transform="rotate(${a} 50 40)"/>`).join('')}<circle cx="50" cy="40" r="12" fill="#FFD84D" stroke="#A3256B" stroke-width="3"/></svg>`;
+const car=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 48 L34 28 Q36 25 40 25 H62 Q66 25 68 28 L78 48 Z" fill="#CFF3F1" stroke="#0B5A5E" stroke-width="3" stroke-linejoin="round"/><path d="M51 25 V48" stroke="#0B5A5E" stroke-width="3"/><rect x="6" y="47" width="88" height="25" rx="10" fill="#14B8B0" stroke="#0B5A5E" stroke-width="3"/><circle cx="87" cy="57" r="4" fill="#FFD84D"/>${[28,72].map(x=>`<circle cx="${x}" cy="73" r="12" fill="#26323A"/><circle cx="${x}" cy="73" r="5" fill="#E6EEF0"/>`).join('')}</svg>`;
 const kinds=[
 {id:'t1',taco:true,svg:taco('#639922','#E24B4A')},
-{id:'t2',taco:true,svg:taco('#EF9F27','#97C459')},
-{id:'t3',taco:true,svg:taco('#D4537E','#C0DD97')},
 {id:'n1',taco:false,svg:ball},
 {id:'n2',taco:false,svg:apple},
-{id:'n3',taco:false,svg:fish}];
+{id:'n3',taco:false,svg:fish},
+{id:'n4',taco:false,svg:flower},
+{id:'n5',taco:false,svg:car}];
 const $=i=>document.getElementById(i),board=$('board'),msg=$('msg'),dots=$('dots'),win=$('win');
 $('winart').innerHTML=taco('#639922','#E24B4A');
 let open=[],lock=false,pairs=0,ac=null,game=0;
@@ -99,7 +101,7 @@ function flip(c){
   if(a.k.id===b.k.id){
     later(()=>{a.classList.add('done');b.classList.add('done');pairs++;drawDots();open=[];lock=false;
       if(pairs===kinds.length){beep([523,659,784,1047]);say('You found them all! Yay!');later(()=>win.classList.add('show'),900)}
-      else{beep([784,988]);say(a.k.taco?'Taco match!':'Match!')}},550);
+      else{beep([784,988]);say(a.k.taco?'You found the tacos!':'Match!')}},550);
   }else{
     later(()=>{[a,b].forEach(x=>{x.classList.remove('up');x.setAttribute('aria-label','Hidden card')});open=[];lock=false},1300);
   }
