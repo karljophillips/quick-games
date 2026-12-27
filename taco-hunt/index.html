@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taco Hunt">
+<title>Taco Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plain colours and sizes only, so older iPads can run it */
+:root{color-scheme:light dark;--bg:#ffd75e;--veil:rgba(255,215,94,.9);--ink:#4a1d06;--back:#e8432f;--back2:#ff7a5c;--face:#fffaf0;--match:#7cc242;--edge:#b8860b}
+@media (prefers-color-scheme:dark){:root{--bg:#2b1608;--veil:rgba(43,22,8,.9);--ink:#ffe9b8;--back:#c7341f;--back2:#e8604a;--face:#fff4dc;--edge:#000}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 18px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.app{height:100%;display:flex;flex-direction:column;padding:10px 12px 14px}
+/* Always the same upright 3 by 4 board, centred when the screen is sideways */
+@media (orientation:landscape){.app{max-width:80vh;margin:0 auto}}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;font-weight:700;font-size:26px;font-size:clamp(24px,5vmin,44px)}
+#msg{font-weight:700;font-size:22px;font-size:clamp(20px,4.6vmin,40px);text-align:center;flex:1;min-height:1.2em;padding:0 8px}
+#msg.pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.btn{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;padding:12px 20px;min-height:48px;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn:focus-visible{outline:4px solid var(--back);outline-offset:3px}
+.board{flex:1;display:grid;grid-gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.card{position:relative;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;perspective:800px}
+.card:focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:22px}
+.in,.s{position:absolute;top:0;left:0;right:0;bottom:0}
+.in{transition:transform .35s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.card.up .in{transform:rotateY(180deg)}
+.s{border-radius:22px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:4px solid var(--edge);box-shadow:0 6px 0 var(--edge)}
+.b{background:radial-gradient(circle at 50% 50%,var(--back2) 0,var(--back2) 28%,var(--back) 29%)}
+.b span{font-weight:700;font-size:11vmin;color:#fff}
+.f{background:var(--face);transform:rotateY(180deg)}
+.f svg{width:82%;height:82%}
+.card.done .f{background:var(--match);border-color:#3b6d11;box-shadow:0 6px 0 #3b6d11}
+.card.done .in{animation:bounce .5s}
+@keyframes bounce{0%,100%{transform:rotateY(180deg)}40%{transform:rotateY(180deg) scale(1.08)}}
+.foot{display:flex;justify-content:center;margin-top:16px}
+.dot{width:22px;height:22px;margin:0 4px;border-radius:50%;border:3px solid var(--ink);opacity:.35}
+.dot.on{background:var(--match);border-color:#3b6d11;opacity:1}
+.win{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:var(--veil);z-index:5;text-align:center}
+.win.show{display:flex}
+.win h2{margin:20px;font-size:10vmin;font-weight:700}
+.win svg{width:50vmin;max-width:260px;animation:wiggle 1s infinite}
+@keyframes wiggle{50%{transform:rotate(-8deg) scale(1.05)}}
+.win .btn{font-size:24px;padding:16px 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><h1>Taco Hunt</h1><div id="msg" aria-live="polite"></div><button class="btn" id="again">New game</button></div>
+<div class="board" id="board" aria-label="Cards"></div>
+<div class="foot" id="dots" aria-label="Pairs found"></div>
+</div>
+<div class="win" id="win"><div id="winart"></div><h2>You found them all!</h2><button class="btn" id="again2">Play again</button></div>
+<script>
+{
+const taco=(a,b)=>`<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="24" cy="44" r="11" fill="${a}"/><circle cx="40" cy="32" r="12" fill="${b}"/><circle cx="58" cy="30" r="12" fill="${a}"/><circle cx="74" cy="40" r="11" fill="${b}"/><path d="M8 68 A42 42 0 0 1 92 68 Z" fill="#FAC775" stroke="#854F0B" stroke-width="3"/><circle cx="35" cy="55" r="2.5" fill="#BA7517"/><circle cx="55" cy="50" r="2.5" fill="#BA7517"/><circle cx="68" cy="60" r="2.5" fill="#BA7517"/></svg>`;
+const ball=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="#378ADD" stroke="#0C447C" stroke-width="3"/><path d="M14 50 H86 M50 12 V88" stroke="#E6F1FB" stroke-width="5"/></svg>`;
+const apple=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="38" cy="58" r="26" fill="#E24B4A"/><circle cx="62" cy="58" r="26" fill="#E24B4A"/><rect x="47" y="16" width="6" height="20" rx="3" fill="#633806"/><ellipse cx="64" cy="24" rx="13" ry="7" fill="#639922"/></svg>`;
+const fish=`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="45" cy="50" rx="30" ry="20" fill="#7F77DD" stroke="#3C3489" stroke-width="3"/><path d="M72 50 L94 32 L94 68 Z" fill="#7F77DD" stroke="#3C3489" stroke-width="3"/><circle cx="30" cy="45" r="5" fill="#26215C"/></svg>`;
+const kinds=[
+{id:'t1',taco:true,svg:taco('#639922','#E24B4A')},
+{id:'t2',taco:true,svg:taco('#EF9F27','#97C459')},
+{id:'t3',taco:true,svg:taco('#D4537E','#C0DD97')},
+{id:'n1',taco:false,svg:ball},
+{id:'n2',taco:false,svg:apple},
+{id:'n3',taco:false,svg:fish}];
+const $=i=>document.getElementById(i),board=$('board'),msg=$('msg'),dots=$('dots'),win=$('win');
+$('winart').innerHTML=taco('#639922','#E24B4A');
+let open=[],lock=false,pairs=0,ac=null,game=0;
+
+function beep(freqs){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();let t=ac.currentTime;freqs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);t+=.12})}catch(e){}}
+function say(t){msg.textContent=t;msg.classList.remove('pop');void msg.offsetWidth;msg.classList.add('pop');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;u.pitch=1.3;speechSynthesis.speak(u)}catch(e){}}
+function drawDots(){dots.innerHTML=kinds.map((_,i)=>`<span class="dot${i<pairs?' on':''}"></span>`).join('')}
+
+function start(){
+  game++;win.classList.remove('show');open=[];lock=false;pairs=0;msg.textContent='Find the tacos!';
+  const deck=[...kinds,...kinds];
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  board.innerHTML=deck.map(k=>`<button class="card" aria-label="Hidden card"><div class="in"><div class="s b"><span>?</span></div><div class="s f">${k.svg}</div></div></button>`).join('');
+  [...board.children].forEach((c,i)=>{c.k=deck[i];c.addEventListener('click',()=>flip(c))});
+  drawDots();
+}
+// Runs later only if the same game is still going, so New game can't be upset by an old turn
+const later=(f,ms)=>{const g=game;setTimeout(()=>{if(g===game)f()},ms)};
+function flip(c){
+  if(lock||c.classList.contains('up'))return;
+  c.classList.add('up');c.setAttribute('aria-label',c.k.taco?'Taco':'Not a taco');
+  beep(c.k.taco?[660,880]:[440]);say(c.k.taco?'Taco!':'Not a taco!');
+  open.push(c);
+  if(open.length<2)return;
+  lock=true;const [a,b]=open;
+  if(a.k.id===b.k.id){
+    later(()=>{a.classList.add('done');b.classList.add('done');pairs++;drawDots();open=[];lock=false;
+      if(pairs===kinds.length){beep([523,659,784,1047]);say('You found them all! Yay!');later(()=>win.classList.add('show'),900)}
+      else{beep([784,988]);say(a.k.taco?'Taco match!':'Match!')}},550);
+  }else{
+    later(()=>{[a,b].forEach(x=>{x.classList.remove('up');x.setAttribute('aria-label','Hidden card')});open=[];lock=false},1300);
+  }
+}
+$('again').addEventListener('click',start);
+$('again2').addEventListener('click',start);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+start();
+}
+</script>
+</body>
+</html>

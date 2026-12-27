@@ -1,10 +1,11 @@
 # Quick games
 
-Small browser games. Each one lives in its own folder as a self-contained `index.html`, with no build step.
+Quick browser games for toddlers. Only toddler games belong here. Each one lives in its own folder as a self-contained `index.html`, with no build step.
 
 | Game | What it is |
 | --- | --- |
 | [doctor-fizz](doctor-fizz/) | A toddler game: a baby shark doctor helps eight sea creatures feel better |
+| [taco-hunt](taco-hunt/) | A memory game: flip big cards to match pairs, taco or not a taco |
 
 ## Adding a game
 
