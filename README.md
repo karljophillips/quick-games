@@ -7,6 +7,7 @@ Quick browser games for toddlers. Only toddler games belong here. Each one lives
 | [doctor-fizz](doctor-fizz/) | A toddler game: a baby shark doctor helps eight sea creatures feel better |
 | [taco-hunt](taco-hunt/) | A memory game: flip big cards to match pairs, taco or not a taco |
 | [fruit-splash](fruit-splash/) | Swipe or tap floating fruit to slice it. No bombs, lives or timer |
+| [snip-snip](snip-snip/) | A hair salon: wash, cut, blow-dry, colour and style four muddy customers |
 
 ## Adding a game
 
