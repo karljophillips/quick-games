@@ -29,11 +29,14 @@ canvas,svg{display:block}
 #steps canvas{flex:0 1 auto;min-width:0;max-width:44px;margin:0 2px;border-radius:50%;background:#fff6e3;opacity:.55;transition:transform .3s,opacity .3s}
 #steps canvas.past{opacity:1;background:#8fe08a}
 #steps canvas.now{opacity:1;transform:scale(1.25);margin:0 8px;background:#ffd84d}
-#tray{position:fixed;left:0;right:0;bottom:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
-#tray button{pointer-events:auto;flex:none;margin:0 5px;border-radius:26%;box-shadow:0 6px 0 #0003;overflow:hidden;transition:transform .15s}
-#tray button.on{transform:translateY(-10px);background:#ffd84d;box-shadow:0 12px 0 #0002}
-#tick{position:fixed;right:14px;bottom:130px;width:92px;height:92px;border-radius:50%;background:#3fbf5a;border:6px solid #fff6e3;box-shadow:0 7px 0 #0003;animation:pop 1s ease-in-out infinite}
+#tray{position:fixed;left:0;right:0;bottom:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;pointer-events:none}
+/* phone on its side: buttons go down the left, out of the way of the hair */
+#tray.side{top:78px;bottom:8px;left:10px;right:auto;margin:0;align-content:center}
+#tray button{pointer-events:auto;flex:none;margin:5px;border-radius:26%;box-shadow:0 6px 0 #0003;overflow:hidden;transition:transform .15s}
+#tray button.on{transform:translateY(-4px);background:#ffd84d;box-shadow:0 0 0 5px #3b2350,0 10px 0 #0003}
+#tick{position:fixed;right:14px;bottom:130px;width:104px;height:104px;border-radius:50%;background:#3fbf5a;border:6px solid #fff6e3;box-shadow:0 7px 0 #0003;animation:pop 1s ease-in-out infinite}
 #tick svg{margin:0 auto}
+@media (max-width:600px){#steps{left:73px;right:73px}#steps div{padding:6px 4px}#steps canvas{margin:0 1px}#steps canvas.now{margin:0 5px}}
 @keyframes pop{50%{transform:scale(1.1)}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -43,7 +46,7 @@ canvas,svg{display:block}
 <canvas id="c" role="img" aria-label="A customer in the salon chair. Rub or tap their hair."></canvas>
 <div id="steps" hidden></div>
 <div id="tray" hidden></div>
-<button id="tick" aria-label="Next" hidden><svg width="56" height="80" viewBox="0 0 56 56"><path d="M8 30 22 44 48 13" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="tick" aria-label="Next" hidden><svg width="64" height="92" viewBox="0 0 56 56"><path d="M8 30 22 44 48 13" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="home"><h1>Snip Snip Salon</h1><div id="who"></div></div>
 <button id="back" class="round" aria-label="Choose someone else" hidden><svg width="32" height="32" viewBox="0 0 32 32"><path d="M20 6 9 16 20 26" fill="none" stroke="#3b2350" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button id="snd" class="round" aria-label="Sound" aria-pressed="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#3b2350" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#3b2350"/><path id="waves" d="M22 11q4 5 0 10M26 7q7 9 0 18"/><path id="nope" d="m22 12 7 8m0-8-7 8" style="display:none"/></svg></button>
@@ -51,7 +54,7 @@ canvas,svg{display:block}
 (function(){
 function $(i){return document.getElementById(i)}
 var cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
-var W,H,DPR,R,CX,CY,TAU=Math.PI*2,INK='#2b1838';
+var W,H,TALL,SIDE,DPR,R,CX,CY,TAU=Math.PI*2,INK='#2b1838';
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function rnd(a,b){return a+Math.random()*(b-a)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -299,20 +302,27 @@ function icon(px,span,fn){var c=document.createElement('canvas'),d=Math.min(wind
 var dots=document.createElement('div');$('steps').appendChild(dots);
 DOTS.forEach(function(f){var c=icon(44,1.7,f);c.style.width=c.style.height='';dots.appendChild(c)});
 
-function traySize(n){return Math.floor(Math.min(92,H*.17,(W-16)/n-10))}
+// Buttons stay big for small fingers: two rows on a phone, two columns on a phone held sideways, one row on a tablet
+function traySize(n){
+  var T=$('tray'),cols=SIDE?(n>1?2:1):TALL?(n>3?Math.ceil(n/2):n):n,z;
+  if(SIDE)z=Math.min(110,(H-86)/Math.max(2,Math.ceil(n/2))-10);
+  else if(TALL)z=Math.min(112,(W-16)/3-10,H*.145);
+  else z=Math.min(112,H*.17,(W-16)/n-10);
+  z=Math.floor(z);T.className=SIDE?'side':'';T.style.width=cols*(z+10)+2+'px';return z;
+}
 function button(label,cv,fn){var b=document.createElement('button');b.setAttribute('aria-label',label);b.appendChild(cv);b.addEventListener('click',function(){unlock();if(now>=lock)fn(b)});$('tray').appendChild(b);return b}
 function only(b){var k=$('tray').children;for(var i=0;i<k.length;i++)k[i].className=k[i]===b?'on':''}
 function tray(){
   var T=$('tray');T.innerHTML='';T.hidden=false;var z;
-  if(S0.id==='cut'){z=traySize(6);button('Grow the hair back',icon(z,1.5,grow),function(){
+  if(S0.id==='cut'){z=traySize(1);button('Grow the hair back',icon(z,1.5,grow),function(){
     who.strands.forEach(function(s){s.L=Math.max(s.L,.2);s.grow=true});tone(260,0,.7,'sine',.2,900);say('Grow, grow, grow!');sparkle(0,-.2,14)})}
   else if(S0.id==='colour'){z=traySize(DYES.length);DYES.forEach(function(d,i){var b=button(d[0],icon(z,2,function(c){
       if(d[1])circle(c,0,0,.72,rgb(d[1],1));else for(var q=0;q<6;q++){c.beginPath();c.moveTo(0,0);c.arc(0,0,.72,q*TAU/6,(q+1)*TAU/6+.02);c.closePath();c.fillStyle=rgb(RAIN[q],1);c.fill()}
       oval(c,-.28,-.34,.2,.11,-.6,'rgba(255,255,255,.6)')}),function(b){dye=i;only(b);tone(440+i*70,0,.15,'sine',.2);say(d[0]+'!');idle=now});if(i===dye)b.className='on'})}
-  else if(S0.id==='style'){z=traySize(STYLES.length);STYLES.forEach(function(d){button(d[0],portrait(who,z,d[1],4.7),function(b){who.pose=d[1];only(b);tone(300,0,.3,'sine',.2,900);say(d[0]+'!');who.strands.forEach(function(s){s.v+=rnd(-5,5)});sparkle(0,-.5,10);who.face.joy=1;tickOn()})})}
+  else if(S0.id==='style'){z=traySize(STYLES.length);STYLES.forEach(function(d){button(d[0],portrait(who,z,d[1],3.9),function(b){who.pose=d[1];only(b);tone(300,0,.3,'sine',.2,900);say(d[0]+'!');who.strands.forEach(function(s){s.v+=rnd(-5,5)});sparkle(0,-.5,10);who.face.joy=1;tickOn()})})}
   else if(S0.id==='extra'){z=traySize(EXTRAS.length);EXTRAS.forEach(function(d){button(d[0],icon(z,2.9,function(c){ACC[d[1]](c,0,.05,1)}),function(b){var a=who.acc;a[d[1]]=!a[d[1]];if(a[d[1]]){if(d[1]==='hat')a.crown=false;if(d[1]==='crown')a.hat=false;say(d[0]+'!')}
       var k=$('tray').children;EXTRAS.forEach(function(e,i){k[i].className=a[e[1]]?'on':''});tone(a[d[1]]?620:420,0,.18,'triangle',.2);who.face.joy=1;tickOn()})})}
-  else if(S0.id==='done'){z=traySize(4);button('Next customer',icon(z,2,function(c){poly(c,[-.4,-.6,.62,0,-.4,.6],'#3fbf5a');line(c,.22,'#3fbf5a',function(c){c.moveTo(-.4,-.6);c.lineTo(.62,0);c.lineTo(-.4,.6);c.closePath()})}),function(){home()}).className='on'}
+  else if(S0.id==='done'){z=traySize(1);button('Next customer',icon(z,2,function(c){poly(c,[-.4,-.6,.62,0,-.4,.6],'#3fbf5a');line(c,.22,'#3fbf5a',function(c){c.moveTo(-.4,-.6);c.lineTo(.62,0);c.lineTo(-.4,.6);c.closePath()})}),function(){home()}).className='on'}
   else T.hidden=true;
 }
 function tickOn(){if($('tick').hidden){$('tick').hidden=false;tone(880,0,.15,'sine',.12)}}
@@ -411,8 +421,11 @@ $('snd').addEventListener('click',function(){sound=!sound;unlock();this.setAttri
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
   cv.width=bg.width=W*DPR;cv.height=bg.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  R=Math.min(W*.21,(H-170)/4,210);R=Math.max(R,38);CX=W/2;CY=Math.max(74+R*2,H*.44);
-  $('tick').style.bottom=Math.min(130,H*.17+36)+'px';
+  TALL=W<600&&H>=W;SIDE=H<500&&W>H;
+  R=Math.max(38,Math.min(W*(SIDE?.12:.21),(H-(SIDE?84:170))/4,210));CX=W/2;
+  var th=TALL?2*Math.min(122,H*.145+10)+14:0;
+  CY=Math.max(74+R*2,TALL?Math.min(H*.44,H-th-90-R*1.9):H*.44);
+  $('tick').style.bottom=(SIDE?20:TALL?th+10:Math.min(150,H*.17+40))+'px';
   var c=bg.getContext('2d'),i;c.setTransform(DPR,0,0,DPR,0,0);
   c.fillStyle='#a9e3da';c.fillRect(0,0,W,H);
   c.fillStyle='#b9ebe3';for(i=0;i<W;i+=R*.8)c.fillRect(i,0,R*.4,H);
